@@ -6,7 +6,7 @@ use BradTipper\RestfulFramework\AppConfig;
 use BradTipper\RestfulFramework\Api\ApiController;
 use BradTipper\RestfulFramework\Api\ApiException;
 use BradTipper\RestfulFramework\Api\Input;
-use BradTipper\RestfulFramework\OpenApi\Spec;
+use BradTipper\OpenApiExport\Spec;
 use BradTipper\RestfulFramework\Support\Mailer;
 use BradTipper\RestfulFramework\Support\Notifications;
 use BradTipper\RestfulFramework\Support\Secrets;

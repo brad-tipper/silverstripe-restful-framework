@@ -2,7 +2,7 @@
 
 namespace BradTipper\RestfulFramework\Api;
 
-use BradTipper\RestfulFramework\OpenApi\Spec;
+use BradTipper\OpenApiExport\Spec;
 use SilverStripe\Control\HTTPRequest;
 use SilverStripe\ORM\DB;
 

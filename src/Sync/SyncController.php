@@ -7,7 +7,7 @@ use BradTipper\RestfulFramework\Api\ApiException;
 use BradTipper\RestfulFramework\Api\Input;
 use Ramsey\Uuid\Uuid;
 use BradTipper\RestfulFramework\Auth\ApiMemberExtension;
-use BradTipper\RestfulFramework\OpenApi\Spec;
+use BradTipper\OpenApiExport\Spec;
 use SilverStripe\Control\HTTPRequest;
 use SilverStripe\Control\HTTPResponse;
 use SilverStripe\ORM\DataList;

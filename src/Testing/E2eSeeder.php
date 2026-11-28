@@ -39,9 +39,9 @@ final class E2eSeeder
             ApiToken::class,
             AuthChallenge::class,
             RateLimitBucket::class,
-            'BradTipper\RestfulFramework\Model\ContactSubmission',
-            'BradTipper\RestfulFramework\Model\FeedbackSubmission',
-            'BradTipper\RestfulFramework\Model\RevenueCatEvent',
+            'BradTipper\ServiceDesk\Model\ContactSubmission',
+            'BradTipper\ServiceDesk\Model\FeedbackSubmission',
+            'BradTipper\RevenueCat\Model\RevenueCatEvent',
         ];
         foreach ($classes as $class) {
             if (class_exists($class)) {
