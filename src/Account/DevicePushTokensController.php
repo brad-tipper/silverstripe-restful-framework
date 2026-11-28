@@ -5,7 +5,7 @@ namespace BradTipper\RestfulFramework\Account;
 use BradTipper\RestfulFramework\Api\ApiController;
 use BradTipper\RestfulFramework\Api\Input;
 use BradTipper\RestfulFramework\Model\DevicePushToken;
-use BradTipper\RestfulFramework\OpenApi\Spec;
+use BradTipper\OpenApiExport\Spec;
 use SilverStripe\Control\HTTPRequest;
 use SilverStripe\Control\HTTPResponse;
 

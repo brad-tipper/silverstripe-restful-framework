@@ -8,7 +8,7 @@ use BradTipper\RestfulFramework\Api\ApiException;
 use BradTipper\RestfulFramework\Api\Input;
 use BradTipper\RestfulFramework\Auth\ApiMemberExtension;
 use BradTipper\RestfulFramework\Support\Notifications;
-use BradTipper\RestfulFramework\OpenApi\Spec;
+use BradTipper\OpenApiExport\Spec;
 use SilverStripe\Control\HTTPRequest;
 use SilverStripe\Core\Config\Configurable;
 

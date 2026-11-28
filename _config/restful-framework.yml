@@ -65,6 +65,6 @@ SilverStripe\SiteConfig\SiteConfig:
 Name: restful-framework-openapi
 ---
 # Shared schemas (Problem, Ok, Health, User, Session, AuthResult) for the OpenAPI export.
-BradTipper\RestfulFramework\OpenApi\OpenApiExportTask:
+BradTipper\OpenApiExport\OpenApiExportTask:
   schema_providers:
     - BradTipper\RestfulFramework\OpenApi\CommonSchemas
