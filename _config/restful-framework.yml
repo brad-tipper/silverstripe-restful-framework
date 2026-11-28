@@ -68,3 +68,13 @@ Name: restful-framework-openapi
 BradTipper\OpenApiExport\OpenApiExportTask:
   schema_providers:
     - BradTipper\RestfulFramework\OpenApi\CommonSchemas
+---
+Name: restful-framework-classname-remapping
+---
+# Rows written before the namespace moves keep the old class names; dev/build rewrites them.
+SilverStripe\Dev\Command\DbBuild:
+  classname_value_remapping:
+    'BradTipper\AppBackend\Auth\ApiToken': 'BradTipper\RestfulFramework\Auth\ApiToken'
+    'BradTipper\AppBackend\Auth\AuthChallenge': 'BradTipper\RestfulFramework\Auth\AuthChallenge'
+    'BradTipper\AppBackend\Model\DevicePushToken': 'BradTipper\RestfulFramework\Model\DevicePushToken'
+    'BradTipper\AppBackend\Support\RateLimitBucket': 'BradTipper\RestfulFramework\Support\RateLimitBucket'
