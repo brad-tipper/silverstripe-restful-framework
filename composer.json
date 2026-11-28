@@ -2,7 +2,7 @@
   "name": "bradtipper/silverstripe-restful-framework",
   "description": "Silverstripe 6 headless RESTful API foundations for apps: JSON controllers, token auth with MFA, sync, files, queued jobs and mail.",
   "type": "silverstripe-vendormodule",
-  "license": "proprietary",
+  "license": "BSD-3-Clause",
   "require": {
     "php": "^8.3",
     "silverstripe/framework": "^6.0",
