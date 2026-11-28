@@ -22,7 +22,11 @@
   },
   "autoload": {
     "psr-4": {
-      "BradTipper\\RestfulFramework\\": "src/",
+      "BradTipper\\RestfulFramework\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
       "BradTipper\\RestfulFramework\\Tests\\": "tests/"
     }
   },
