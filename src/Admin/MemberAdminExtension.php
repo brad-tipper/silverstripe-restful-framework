@@ -4,6 +4,8 @@ namespace BradTipper\RestfulFramework\Admin;
 
 use BradTipper\RestfulFramework\Auth\ApiToken;
 use BradTipper\RestfulFramework\Auth\AuthChallenge;
+use BradTipper\RestfulFramework\Model\DevicePushToken;
+use BradTipper\RestfulFramework\Notify\AppNotification;
 use BradTipper\RestfulFramework\Sync\SyncedExtension;
 use ReflectionClass;
 use SilverStripe\Core\ClassInfo;
@@ -79,6 +81,23 @@ class MemberAdminExtension extends Extension
             'Links',
             AuthChallenge::get()->filter('MemberID', $member->ID)->sort('Created', 'DESC'),
             $this->viewerWithDelete()
+        ));
+
+        $fields->addFieldToTab('Root.Notifications', LiteralField::create(
+            'NotificationsHelp',
+            '<p class="message notice">What this user has been told, and the devices that get push notifications.</p>'
+        ));
+        $fields->addFieldToTab('Root.Notifications', $this->grid(
+            'InAppNotifications',
+            AppNotification::get()->filter('OwnerID', $member->ID),
+            $this->viewerWithDelete(),
+            'Notifications'
+        ));
+        $fields->addFieldToTab('Root.Notifications', $this->grid(
+            'PushDevices',
+            DevicePushToken::get()->filter('OwnerID', $member->ID)->sort('LastEdited', 'DESC'),
+            $this->viewerWithDelete(),
+            'Push devices'
         ));
 
         $this->addOwnedData($fields);

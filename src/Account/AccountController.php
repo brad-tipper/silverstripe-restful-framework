@@ -7,6 +7,7 @@ use BradTipper\RestfulFramework\Api\ApiController;
 use BradTipper\RestfulFramework\Api\ApiException;
 use BradTipper\RestfulFramework\Api\Input;
 use BradTipper\RestfulFramework\Auth\ApiMemberExtension;
+use BradTipper\RestfulFramework\Notify\AppNotification;
 use BradTipper\RestfulFramework\Support\Notifications;
 use BradTipper\OpenApiExport\Spec;
 use SilverStripe\Control\HTTPRequest;
@@ -39,6 +40,10 @@ class AccountController extends ApiController
             'dataController' => (string) AppConfig::get('name'),
             'user' => $member->toApiUser(),
         ];
+        $data['notifications'] = array_map(
+            static fn (AppNotification $row) => $row->toApi(),
+            AppNotification::get()->filter('OwnerID', $member->ID)->sort('ID', 'ASC')->toArray(),
+        );
         $member->extend('updateAccountExport', $data);
         return $data;
     }

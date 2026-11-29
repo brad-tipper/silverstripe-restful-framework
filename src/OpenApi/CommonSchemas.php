@@ -2,6 +2,7 @@
 
 namespace BradTipper\RestfulFramework\OpenApi;
 
+use BradTipper\OpenApiExport\Spec;
 use BradTipper\RestfulFramework\Auth\ApiMemberExtension;
 
 /** Schemas shared by every app's API. */

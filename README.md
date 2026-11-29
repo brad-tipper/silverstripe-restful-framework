@@ -24,12 +24,13 @@ composer require bradtipper/silverstripe-restful-framework
 - `Sync/`: `SyncedExtension` (UUID ids, soft delete, immutable owner) and `SyncController` (delta fetch, idempotent PUT) for offline-first entities.
 - `Files/`: `FileStore` (private storage under the owner's UUID, signed URLs), `UploadsController`, `FilesController`. Subclass the uploads controller to control who may upload what.
 - `Plan/`: `PlanLimits` base class: per-tier limits from YAML plus an owned-row counter. Each app subclasses it.
+- `Notify/`: notifications. `Notifier::send()` saves an in-app notification and pushes the same message through Expo to the person's devices. Includes the panel endpoints, CMS announcements, push receipts and 90-day pruning.
 - `Jobs/`: `RecurringJob`, `Scheduler` (self-requeueing scheduled jobs) and `SendEmailJob`, on top of symbiote/queuedjobs.
 - `Admin/`: the per-user tabs under Security, Users.
 - `Support/`: mailer, email templates, rate limiter, TOTP, Turnstile, secrets.
 - `OpenApi/CommonSchemas`: the shared schemas for the export.
 
-Opt-in controllers (`DevicePushTokensController`, `Files\UploadsController`, `Files\FilesController`) are routed in the app's own YAML. Only routed controllers appear in the OpenAPI document.
+Opt-in controllers (`Files\UploadsController`, `Files\FilesController`) are routed in the app's own YAML. Only routed controllers appear in the OpenAPI document.
 
 ## Configure
 
@@ -98,7 +99,6 @@ Route opt-in controllers:
 ```yaml
 SilverStripe\Control\Director:
   rules:
-    'api/v1/device-push-tokens': BradTipper\RestfulFramework\Account\DevicePushTokensController
     'api/v1/uploads//$Action': BradTipper\RestfulFramework\Files\UploadsController
     'api/v1/files//$ID/$OtherID': BradTipper\RestfulFramework\Files\FilesController
 ```
@@ -118,6 +118,18 @@ BradTipper\RestfulFramework\Jobs\Scheduler:
   jobs:
     - App\Jobs\SendDigestJob
 ```
+
+## Notifications
+
+```php
+use BradTipper\RestfulFramework\Notify\Notifier;
+
+Notifier::send($member, 'report_ready', 'Your report is ready', 'Open it in the app.', '/reports', "report:{$id}");
+```
+
+The in-app notification is always saved. A push goes out only if the person has registered a device (`PUT /api/v1/device-push-tokens`; `DELETE` turns it off), and only in `live` unless `AppConfig: push_outside_live: true`. The fifth argument is an in-app path; the last stops the same thing being sent twice. Set `expo_access_token` (a secret) if the Expo project has enhanced push security on.
+
+To message many users, use **Notifications** in the CMS. Announcements, push receipts and pruning run on the job queue, so the server needs `sake tasks:ProcessJobQueueTask` on cron.
 
 Mail: set `MAILER_DSN` (a real environment variable, or `Environment::setEnv()` in the project's `app/_config.php`). There is no module-level transport config.
 
