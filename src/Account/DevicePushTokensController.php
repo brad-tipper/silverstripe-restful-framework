@@ -10,8 +10,8 @@ use SilverStripe\Control\HTTPRequest;
 use SilverStripe\Control\HTTPResponse;
 
 /**
- * Registers (idempotently) the Expo push token of the caller's device. Opt in per app by routing
- * `'api/v1/device-push-tokens'` to it; the app's own jobs read DevicePushToken to send notifications.
+ * Turns push on (PUT, idempotent) or off (DELETE) for the caller's device. A token belongs to one
+ * account at a time: whoever registered it last. Notifier sends to these tokens.
  */
 class DevicePushTokensController extends ApiController
 {
@@ -29,17 +29,34 @@ class DevicePushTokensController extends ApiController
             'body' => Spec::ref('DevicePushTokenInput'),
             'responses' => [200 => Spec::ref('Ok')],
         ]);
+        $spec->schema('DevicePushTokenRemoval', Spec::object(['token' => Spec::string()]));
+        $spec->operation('delete', '/api/v1/device-push-tokens', 'unregisterDevicePushToken', [
+            'tags' => ['Notifications'],
+            'summary' => 'Stop push notifications to this device',
+            'auth' => true,
+            'body' => Spec::ref('DevicePushTokenRemoval'),
+            'responses' => [200 => Spec::ref('Ok')],
+        ]);
     }
 
     protected function dispatch(HTTPRequest $request): HTTPResponse
     {
-        $this->requireMethod($request, 'PUT');
+        $this->requireMethod($request, 'PUT', 'DELETE');
         $member = $this->requireMember($request);
         $in = Input::fromRequest($request);
+        if (strtoupper($request->httpMethod()) === 'DELETE') {
+            $token = $in->string('token', true, 255);
+            $in->assertValid();
+            DevicePushToken::get()->filter(['OwnerID' => $member->ID, 'Token' => $token])->removeAll();
+            return $this->json(['ok' => true]);
+        }
         $token = $in->string('token', true, 255);
         $platform = $in->enum('platform', DevicePushToken::PLATFORMS);
         $timezone = $in->string('timezone', false, 64);
         $in->assertValid();
+
+        // Otherwise the last person to use this phone keeps getting their notifications on it.
+        DevicePushToken::get()->filter('Token', $token)->exclude('OwnerID', $member->ID)->removeAll();
 
         $row = DevicePushToken::get()->filter(['OwnerID' => $member->ID, 'Token' => $token])->first()
             ?? DevicePushToken::create(['OwnerID' => $member->ID, 'Token' => $token]);

@@ -7,6 +7,8 @@ SilverStripe\Control\Director:
     'api/v1/health': BradTipper\RestfulFramework\Api\HealthController
     'api/v1/auth//$Action/$ID/$OtherID': BradTipper\RestfulFramework\Auth\AuthController
     'api/v1/account//$Action': BradTipper\RestfulFramework\Account\AccountController
+    'api/v1/notifications//$ID/$Action': BradTipper\RestfulFramework\Notify\NotificationsController
+    'api/v1/device-push-tokens': BradTipper\RestfulFramework\Account\DevicePushTokensController
     'api/v1/_e2e/seed': BradTipper\RestfulFramework\Testing\E2eSeedController
 ---
 Name: restful-framework-middleware
@@ -55,6 +57,7 @@ Symbiote\QueuedJobs\DataObjects\QueuedJobDescriptor:
 BradTipper\RestfulFramework\Jobs\Scheduler:
   jobs:
     - BradTipper\RestfulFramework\Account\ProcessAccountDeletionsJob
+    - BradTipper\RestfulFramework\Notify\MaintainNotificationsJob
 ---
 Name: restful-framework-branding
 ---

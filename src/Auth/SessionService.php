@@ -3,6 +3,7 @@
 namespace BradTipper\RestfulFramework\Auth;
 
 use BradTipper\RestfulFramework\AppConfig;
+use BradTipper\RestfulFramework\Model\DevicePushToken;
 use SilverStripe\Control\HTTPRequest;
 use SilverStripe\Core\Config\Configurable;
 use SilverStripe\Security\Member;
@@ -95,6 +96,8 @@ final class SessionService
             $tokens = $tokens->exclude('AccessHash', hash('sha256', $keepAccessToken));
         }
         $tokens->removeAll();
+        // Signed-out devices must stop receiving pushes; the device still in use registers again.
+        DevicePushToken::get()->filter('OwnerID', $member->ID)->removeAll();
     }
 
     /** True when `$url` is on one of the configured client origins. */
