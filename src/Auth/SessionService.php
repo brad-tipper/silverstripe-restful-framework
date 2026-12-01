@@ -63,7 +63,11 @@ final class SessionService
             return null;
         }
         $member = $row->Member();
-        return $member->exists() ? $member : null;
+        if (!$member->exists()) {
+            return null;
+        }
+        ActivityTracker::seen($member);
+        return $member;
     }
 
     /** Rotates: the presented refresh token is spent and a new pair is returned. */
@@ -80,6 +84,7 @@ final class SessionService
         }
         $verified = (bool) $row->MfaVerified;
         $row->delete();
+        ActivityTracker::seen($member);
         return self::start($member, $request, $verified);
     }
 

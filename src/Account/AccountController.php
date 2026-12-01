@@ -39,6 +39,10 @@ class AccountController extends ApiController
             'exportedAt' => gmdate(DATE_ATOM),
             'dataController' => (string) AppConfig::get('name'),
             'user' => $member->toApiUser(),
+            'activity' => [
+                'lastLoginAt' => ApiMemberExtension::iso($member->LastLoginAt),
+                'lastActiveAt' => ApiMemberExtension::iso($member->LastActiveAt),
+            ],
         ];
         $data['notifications'] = array_map(
             static fn (AppNotification $row) => $row->toApi(),

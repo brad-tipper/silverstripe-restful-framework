@@ -34,6 +34,8 @@ use SilverStripe\Security\Member;
  * @property string $EmailConfirmedAt
  * @property string $DeletionRequestedAt
  * @property string $ScheduledForDeletionAt
+ * @property string $LastLoginAt
+ * @property string $LastActiveAt
  */
 class ApiMemberExtension extends Extension
 {
@@ -54,6 +56,8 @@ class ApiMemberExtension extends Extension
         'EmailConfirmedAt' => 'Datetime',
         'DeletionRequestedAt' => 'Datetime',
         'ScheduledForDeletionAt' => 'Datetime',
+        'LastLoginAt' => 'Datetime',
+        'LastActiveAt' => 'Datetime',
     ];
 
     private static array $defaults = [
@@ -64,6 +68,7 @@ class ApiMemberExtension extends Extension
 
     private static array $indexes = [
         'UUID' => true,
+        'LastActiveAt' => true,
     ];
 
     public function onBeforeWrite(): void

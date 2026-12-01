@@ -7,12 +7,14 @@ Optional modules that build on it:
 - `bradtipper/silverstripe-service-desk`: tickets, contact and feedback, CMS admin, public support portal.
 - `bradtipper/silverstripe-revenuecat`: RevenueCat webhook, subscription events and emails.
 - `bradtipper/silverstripe-openapi-export`: the OpenAPI builder (a dependency of this module).
+- `bradtipper/silverstripe-dashboard-framework`: the CMS Dashboard screen and cards (a dependency of this module).
 - `bradtipper/silverstripe-cloudflare-page-cache`: full-page cache with Cloudflare purge.
 - `bradtipper/silverstripe-login-screens`: brand the Silverstripe login pages from YAML.
 
 ## Install
 
 ```sh
+composer config repositories.dashboard-framework vcs https://github.com/brad-tipper/silverstripe-dashboard-framework.git
 composer require bradtipper/silverstripe-restful-framework
 ```
 
@@ -27,6 +29,7 @@ composer require bradtipper/silverstripe-restful-framework
 - `Notify/`: notifications. `Notifier::send()` saves an in-app notification and pushes the same message through Expo to the person's devices. Includes the panel endpoints, CMS announcements, push receipts and 90-day pruning.
 - `Jobs/`: `RecurringJob`, `Scheduler` (self-requeueing scheduled jobs) and `SendEmailJob`, on top of symbiote/queuedjobs.
 - `Admin/`: the per-user tabs under Security, Users.
+- `Dashboard/`: user cards for the dashboard (`NewUsersCard`, `ActiveUsersCard`) and `AppUsers`, the query for app users.
 - `Support/`: mailer, email templates, rate limiter, TOTP, Turnstile, secrets.
 - `OpenApi/CommonSchemas`: the shared schemas for the export.
 
@@ -132,6 +135,30 @@ The in-app notification is always saved. A push goes out only if the person has 
 To message many users, use **Notifications** in the CMS. Announcements, push receipts and pruning run on the job queue, so the server needs `sake tasks:ProcessJobQueueTask` on cron.
 
 Mail: set `MAILER_DSN` (a real environment variable, or `Environment::setEnv()` in the project's `app/_config.php`). There is no module-level transport config.
+
+## User activity and dashboard cards
+
+Registration is `Member.Created`. The framework also records, on each user:
+
+- `LastLoginAt`: the last time they signed in (including sign-up, magic link, two-factor and email confirmation). Token refreshes do not count.
+- `LastActiveAt`: the last time they signed in, refreshed a session or made a signed-in request, written at most every 5 minutes (`ActivityTracker.active_interval`).
+
+Both show under Security, Users, and in the account data export. Only the latest time is kept, not a history.
+
+Two cards are ready to add to the dashboard. Each counts the last 7 days and leaves out CMS accounts (members of any security group):
+
+```yaml
+BradTipper\DashboardFramework\DashboardAdmin:
+  cards:
+    newUsers:
+      class: BradTipper\RestfulFramework\Dashboard\NewUsersCard
+      sort: 10
+    activeUsers:
+      class: BradTipper\RestfulFramework\Dashboard\ActiveUsersCard
+      sort: 20
+```
+
+For your own user counts, start from `Dashboard\AppUsers::all()`.
 
 ## Extension points
 
