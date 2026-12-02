@@ -160,6 +160,20 @@ BradTipper\DashboardFramework\DashboardAdmin:
 
 For your own user counts, start from `Dashboard\AppUsers::all()`.
 
+## Maintenance mode
+
+Switched on in the CMS (Settings, Maintenance; see `silverstripe-maintenance-mode`). The API then:
+
+- answers `GET /api/v1/maintenance` (public; send the access token if there is one) with `active`, `blocked` (does it apply to this caller), `mode`, `messageHtml`, `messageText`, `pageTitle`, `pageUrl`, `startsAt` and `endsAt`;
+- refuses sign-up and sign-in with `503` and code `maintenance` for anyone it applies to, so they cannot get in while it lasts. Signed-in sessions keep working; the app shows them the notice.
+
+The CMS can ask for a notice bar (right for the website), but the apps always want a full screen, so the API reports `fullscreen` whatever the CMS says:
+
+```yaml
+BradTipper\RestfulFramework\AppConfig:
+  maintenance_mode: fullscreen   # or notice-bar; an empty string passes the CMS choice through
+```
+
 ## Extension points
 
 Other modules (and your project) hook the Member and account flows:

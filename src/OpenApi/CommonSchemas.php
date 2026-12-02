@@ -24,6 +24,18 @@ final class CommonSchemas
         $spec->schema('Ok', Spec::object(['ok' => Spec::boolean()]));
         $spec->schema('Health', Spec::object(['status' => Spec::string(), 'time' => $s('date-time')]));
 
+        $spec->schema('Maintenance', Spec::object([
+            'active' => Spec::boolean(),
+            'blocked' => Spec::boolean(),
+            'mode' => Spec::enum(['fullscreen', 'notice-bar']),
+            'messageHtml' => $s(null, true),
+            'messageText' => $s(null, true),
+            'pageTitle' => $s(null, true),
+            'pageUrl' => $s('uri', true),
+            'startsAt' => $s('date-time', true),
+            'endsAt' => $s('date-time', true),
+        ]));
+
         $spec->schema('User', Spec::object([
             'id' => $s('uuid'),
             'email' => $s('email'),

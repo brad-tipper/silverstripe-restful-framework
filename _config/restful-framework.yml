@@ -5,6 +5,7 @@ Before: '*'
 SilverStripe\Control\Director:
   rules:
     'api/v1/health': BradTipper\RestfulFramework\Api\HealthController
+    'api/v1/maintenance': BradTipper\RestfulFramework\Maintenance\MaintenanceController
     'api/v1/auth//$Action/$ID/$OtherID': BradTipper\RestfulFramework\Auth\AuthController
     'api/v1/account//$Action': BradTipper\RestfulFramework\Account\AccountController
     'api/v1/notifications//$ID/$Action': BradTipper\RestfulFramework\Notify\NotificationsController

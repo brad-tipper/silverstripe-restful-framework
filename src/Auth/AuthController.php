@@ -6,6 +6,7 @@ use BradTipper\RestfulFramework\AppConfig;
 use BradTipper\RestfulFramework\Api\ApiController;
 use BradTipper\RestfulFramework\Api\ApiException;
 use BradTipper\RestfulFramework\Api\Input;
+use BradTipper\RestfulFramework\Maintenance\ApiMaintenance;
 use BradTipper\OpenApiExport\Spec;
 use BradTipper\RestfulFramework\Support\Mailer;
 use BradTipper\RestfulFramework\Support\Notifications;
@@ -59,6 +60,7 @@ class AuthController extends ApiController
 
     protected function doSignUp(HTTPRequest $request): array
     {
+        ApiMaintenance::guard(null);
         $in = Input::fromRequest($request);
         $email = $in->email('email');
         $password = $in->password('password');
@@ -380,6 +382,7 @@ class AuthController extends ApiController
             $challenge->write();
             throw ApiException::unauthorized('That code is not correct.', 'invalid_mfa_code');
         }
+        ApiMaintenance::guard($member);
         $challenge->markUsed();
         return $this->authResult($member, SessionService::start($member, $request, true));
     }
@@ -461,6 +464,7 @@ class AuthController extends ApiController
 
     private function completeSignIn(Member $member, HTTPRequest $request): array
     {
+        ApiMaintenance::guard($member);
         if ($this->requiresConfirmation() && !$member->EmailConfirmedAt) {
             throw ApiException::forbidden('Confirm your email address to sign in.', 'email_not_confirmed');
         }

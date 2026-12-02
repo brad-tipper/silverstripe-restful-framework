@@ -50,6 +50,12 @@ final class AppConfig
     /** Privacy policy URL linked from the portal contact and feedback consent line. */
     private static string $privacy_url = '';
 
+    /**
+     * How the API reports maintenance mode to the app: `fullscreen` (the default, for mobile and web apps) or
+     * `notice-bar`. Whatever is chosen in the CMS, the app is told this. Set it to an empty string to pass the CMS choice through.
+     */
+    private static string $maintenance_mode = 'fullscreen';
+
     /** Path of the web app's subscription screen, linked from billing emails. */
     private static string $subscription_path = '/subscription';
 
