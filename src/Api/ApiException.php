@@ -69,6 +69,12 @@ class ApiException extends RuntimeException
         return new self(403, 'Plan limit reached', 'plan_limit', [], $detail);
     }
 
+    /** Maintenance mode applies to the caller (sign-in and sign-up are refused while it lasts). */
+    public static function maintenance(string $detail): self
+    {
+        return new self(503, 'Down for maintenance', 'maintenance', [], $detail);
+    }
+
     public static function internal(): self
     {
         return new self(500, 'Internal server error', 'internal_error', [], 'Something went wrong.');

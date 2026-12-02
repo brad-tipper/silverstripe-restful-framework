@@ -65,6 +65,7 @@ jobs:
           composer config --no-interaction allow-plugins true
           composer config --no-interaction repositories.openapi-export vcs https://github.com/brad-tipper/silverstripe-openapi-export
           composer config --no-interaction repositories.dashboard-framework vcs https://github.com/brad-tipper/silverstripe-dashboard-framework
+          composer config --no-interaction repositories.maintenance-mode vcs https://github.com/brad-tipper/silverstripe-maintenance-mode
           composer install --no-interaction --no-progress --prefer-dist
       - name: Check PSR-4 autoloading
         run: composer dump-autoload --optimize --strict-psr
