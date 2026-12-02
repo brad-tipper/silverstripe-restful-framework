@@ -103,7 +103,7 @@ class AuthController extends ApiController
         $member->EmailConfirmedAt = gmdate('Y-m-d H:i:s');
         $member->write();
         Notifications::welcome($member);
-        return $this->authResult(SessionService::start($member, $request));
+        return $this->authResult($member, SessionService::start($member, $request));
     }
 
     protected function doSignIn(HTTPRequest $request): array
@@ -381,7 +381,7 @@ class AuthController extends ApiController
             throw ApiException::unauthorized('That code is not correct.', 'invalid_mfa_code');
         }
         $challenge->markUsed();
-        return $this->authResult(SessionService::start($member, $request, true));
+        return $this->authResult($member, SessionService::start($member, $request, true));
     }
 
     protected function doMfaEnroll(HTTPRequest $request): array
@@ -468,12 +468,18 @@ class AuthController extends ApiController
             $token = AuthChallenge::issue($member, AuthChallenge::MFA, self::MFA_TTL);
             return ['session' => null, 'mfaRequired' => true, 'mfaToken' => $token, 'confirmationRequired' => false];
         }
-        return $this->authResult(SessionService::start($member, $request));
+        return $this->authResult($member, SessionService::start($member, $request));
     }
 
-    /** @param array<string, mixed> $session @return array<string, mixed> */
-    private function authResult(array $session): array
+    /**
+     * The reply to a completed sign-in; every way of signing in ends here (token refresh does not).
+     *
+     * @param array<string, mixed> $session
+     * @return array<string, mixed>
+     */
+    private function authResult(Member $member, array $session): array
     {
+        ActivityTracker::signedIn($member);
         return ['session' => $session, 'mfaRequired' => false, 'mfaToken' => null, 'confirmationRequired' => false];
     }
 

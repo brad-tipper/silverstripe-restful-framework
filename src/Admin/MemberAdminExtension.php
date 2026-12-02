@@ -40,6 +40,8 @@ class MemberAdminExtension extends Extension
         $fields['SubscriptionStatus'] = 'Subscription';
         $fields['ScheduledForDeletionAt'] = 'Deleting on';
         $fields['Created'] = 'Joined';
+        $fields['LastLoginAt'] = 'Last login';
+        $fields['LastActiveAt'] = 'Last active';
     }
 
     public function updateSearchableFields(array &$fields): void
@@ -54,7 +56,7 @@ class MemberAdminExtension extends Extension
     {
         $member = $this->owner;
         $fields->removeByName(['TotpSecret', 'TotpPendingSecret', 'RecoveryCodes', 'PreferencesJson']);
-        foreach (['UUID', 'SubscriptionTier', 'SubscriptionStatus', 'SubscriptionEventAt', 'TotpEnabled', 'EmailConfirmedAt', 'DeletionRequestedAt', 'ScheduledForDeletionAt'] as $name) {
+        foreach (['UUID', 'SubscriptionTier', 'SubscriptionStatus', 'SubscriptionEventAt', 'TotpEnabled', 'EmailConfirmedAt', 'DeletionRequestedAt', 'ScheduledForDeletionAt', 'LastLoginAt', 'LastActiveAt'] as $name) {
             if ($field = $fields->dataFieldByName($name)) {
                 $fields->replaceField($name, $field->performReadonlyTransformation());
             }

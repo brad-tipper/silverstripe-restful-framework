@@ -81,3 +81,9 @@ SilverStripe\Dev\Command\DbBuild:
     'BradTipper\AppBackend\Auth\AuthChallenge': 'BradTipper\RestfulFramework\Auth\AuthChallenge'
     'BradTipper\AppBackend\Model\DevicePushToken': 'BradTipper\RestfulFramework\Model\DevicePushToken'
     'BradTipper\AppBackend\Support\RateLimitBucket': 'BradTipper\RestfulFramework\Support\RateLimitBucket'
+---
+Name: restful-framework-dashboard
+---
+# The day activity recording was released; the Active users card says its count is partial for a week.
+BradTipper\RestfulFramework\Dashboard\ActiveUsersCard:
+  tracking_since: '2026-12-02'
