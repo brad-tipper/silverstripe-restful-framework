@@ -164,8 +164,8 @@ For your own user counts, start from `Dashboard\AppUsers::all()`.
 
 Switched on in the CMS (Settings, Maintenance; see `silverstripe-maintenance-mode`). The API then:
 
-- answers `GET /api/v1/maintenance` (public; send the access token if there is one) with `active`, `blocked` (does it apply to this caller), `mode`, `messageHtml`, `messageText`, `pageTitle`, `pageUrl`, `startsAt` and `endsAt`;
-- refuses sign-up and sign-in with `503` and code `maintenance` for anyone it applies to, so they cannot get in while it lasts. Signed-in sessions keep working; the app shows them the notice.
+- answers `GET /api/v1/maintenance` (public; send the access token if there is one: an expired or revoked token gets a `401`, so the app refreshes and asks again) with `active`, `blocked` (does it apply to this caller), `mode`, `messageHtml`, `messageText`, `pageTitle`, `pageUrl`, `startsAt` and `endsAt`;
+- refuses sign-up and sign-in with `503` and code `maintenance`. Sign-in is refused whenever the audience covers people who are signed out (everyone, signed-out) or would cover them once in (signed-in, everyone except administrators), so nobody gets in while it lasts; administrators are let in under "everyone except administrators", so the sign-in screen stays open for that audience and the sign-in itself decides. Signed-in sessions keep working; the app shows them the notice.
 
 The CMS can ask for a notice bar (right for the website), but the apps always want a full screen, so the API reports `fullscreen` whatever the CMS says:
 
