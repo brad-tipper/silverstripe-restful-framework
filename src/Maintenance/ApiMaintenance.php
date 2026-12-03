@@ -2,6 +2,7 @@
 
 namespace BradTipper\RestfulFramework\Maintenance;
 
+use BradTipper\MaintenanceMode\Audience;
 use BradTipper\MaintenanceMode\Maintenance;
 use BradTipper\MaintenanceMode\Mode;
 use BradTipper\MaintenanceMode\Notice;
@@ -49,14 +50,48 @@ final class ApiMaintenance
                 'endsAt' => null,
             ];
         }
-        return ['active' => true, 'blocked' => $notice->appliesTo($member)] + $notice->toArray();
+        return ['active' => true, 'blocked' => self::coversCaller($notice->audience, $member)] + $notice->toArray();
     }
 
-    /** Refuses a sign-in or sign-up that maintenance applies to (`null` is someone not yet identified). */
+    /**
+     * Whether the app should cover a caller. Anyone not signed in is covered unless the audience is "everyone
+     * except administrators": an administrator cannot be told apart before signing in, so the sign-in screen
+     * stays reachable for them and the sign-in itself refuses everyone else (see refusesSignIn).
+     */
+    public static function coversCaller(Audience $audience, ?Member $member): bool
+    {
+        if (!$member) {
+            return $audience !== Audience::NonAdmins && $audience->covers(false, false);
+        }
+        return $audience->covers(true, Maintenance::isAdmin($member));
+    }
+
+    /**
+     * Whether a sign-in by this person is refused. It is when the audience covers them as they are now (signed
+     * out) or as they would be once in, except that "everyone except administrators" lets administrators in.
+     */
+    public static function refusesSignIn(Audience $audience, bool $admin): bool
+    {
+        if ($audience === Audience::NonAdmins) {
+            return !$admin;
+        }
+        return $audience->covers(false, false) || $audience->covers(true, $admin);
+    }
+
+    /**
+     * Refuses a sign-in that maintenance applies to. `$member` is who is signing in, or `null` for a sign-up,
+     * which is refused whenever the audience covers anyone not signed in.
+     */
     public static function guard(?Member $member): void
     {
         $notice = self::notice();
-        if ($notice && $notice->appliesTo($member)) {
+        if (!$notice) {
+            return;
+        }
+        $refused = $member
+            ? self::refusesSignIn($notice->audience, Maintenance::isAdmin($member))
+            : $notice->audience->covers(false, false);
+        if ($refused) {
             $text = $notice->messageText();
             throw ApiException::maintenance($text !== '' ? $text : 'We are down for maintenance. Please try again soon.');
         }
