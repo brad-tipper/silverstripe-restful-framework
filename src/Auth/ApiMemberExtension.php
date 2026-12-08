@@ -12,6 +12,8 @@ use SilverStripe\Core\Extension;
 use SilverStripe\ORM\DataObject;
 use SilverStripe\ORM\FieldType\DBDatetime;
 use SilverStripe\Security\Member;
+use SilverStripe\Security\Permission;
+use SilverStripe\Security\Security;
 
 /**
  * The "profile" half of an app user: public UUID, preferences, subscription
@@ -27,6 +29,7 @@ use SilverStripe\Security\Member;
  * @property string $SubscriptionTier
  * @property string $SubscriptionStatus
  * @property string $SubscriptionEventAt
+ * @property bool $ComplimentaryPro
  * @property string $TotpSecret
  * @property string $TotpPendingSecret
  * @property bool $TotpEnabled
@@ -49,6 +52,8 @@ class ApiMemberExtension extends Extension
         'SubscriptionTier' => "Enum('free,pro','free')",
         'SubscriptionStatus' => "Enum('unsubscribed,active','unsubscribed')",
         'SubscriptionEventAt' => 'Datetime',
+        // Pro for free, ticked by an administrator in the CMS. Nothing else writes it.
+        'ComplimentaryPro' => 'Boolean',
         'TotpSecret' => 'Text',
         'TotpPendingSecret' => 'Text',
         'TotpEnabled' => 'Boolean',
@@ -64,6 +69,7 @@ class ApiMemberExtension extends Extension
         'Timezone' => 'Pacific/Auckland',
         'DisplayDateFormat' => 'en-NZ',
         'Units' => 'metric',
+        'ComplimentaryPro' => false,
     ];
 
     private static array $indexes = [
@@ -73,11 +79,22 @@ class ApiMemberExtension extends Extension
 
     public function onBeforeWrite(): void
     {
+        $this->guardComplimentaryPro();
         if (!$this->owner->UUID) {
             $this->owner->UUID = Uuid::uuid4()->toString();
         }
         if ($this->owner->Email) {
             $this->owner->Email = strtolower(trim($this->owner->Email));
+        }
+    }
+
+    /** Undoes a change made by a signed-in person who is not an administrator. */
+    private function guardComplimentaryPro(): void
+    {
+        $user = Security::getCurrentUser();
+        if ($user && $this->owner->isChanged('ComplimentaryPro', DataObject::CHANGE_VALUE) && !Permission::checkMember($user, 'ADMIN')) {
+            $changed = $this->owner->getChangedFields(false, DataObject::CHANGE_VALUE);
+            $this->owner->ComplimentaryPro = (bool) ($changed['ComplimentaryPro']['before'] ?? false);
         }
     }
 
@@ -107,9 +124,10 @@ class ApiMemberExtension extends Extension
         return Member::get()->filter('Email', strtolower(trim($email)))->first();
     }
 
+    /** Whether this account gets Pro: subscribed, or complimentary. Every plan check goes through here. */
     public function isPro(): bool
     {
-        return $this->owner->SubscriptionStatus === 'active';
+        return (bool) $this->owner->ComplimentaryPro || $this->owner->SubscriptionStatus === 'active';
     }
 
     /** Display name as the app shows it (first + last). */
@@ -181,9 +199,10 @@ class ApiMemberExtension extends Extension
             'units' => $member->Units ?: 'metric',
             'dateFormat' => $member->DisplayDateFormat ?: 'en-NZ',
             'preferences' => $prefs === [] ? new \stdClass() : $prefs,
-            'subscriptionTier' => $member->SubscriptionTier === 'pro' ? 'pro' : 'free',
+            'subscriptionTier' => $this->isPro() ? 'pro' : 'free',
             'subscriptionStatus' => $member->SubscriptionStatus === 'active' ? 'active' : 'unsubscribed',
             'subscriptionEventAt' => self::iso($member->SubscriptionEventAt),
+            'complimentaryPro' => (bool) $member->ComplimentaryPro,
             'mfaEnabled' => (bool) $member->TotpEnabled,
             'emailConfirmed' => (bool) $member->EmailConfirmedAt,
             'deletionScheduledFor' => self::iso($member->ScheduledForDeletionAt),

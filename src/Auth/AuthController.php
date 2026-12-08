@@ -74,7 +74,8 @@ class AuthController extends ApiController
 
         $ip = $this->clientIp($request);
         $this->limit("sign-up:{$ip}", 20, 3600);
-        $this->requireCaptcha($captcha, $ip);
+        $this->requireCaptcha($captcha, $request, $ip);
+        $this->limit("sign-up-account:{$email}", 5, 3600);
 
         if (ApiMemberExtension::findByEmail($email)) {
             throw ApiException::conflict('An account with this email already exists.', 'email_in_use');
@@ -119,7 +120,9 @@ class AuthController extends ApiController
         $ip = $this->clientIp($request);
         $this->limit("sign-in-ip:{$ip}", 60, 900);
         $this->limit("sign-in:{$ip}:{$email}", 10, 900);
-        $this->requireCaptcha($captcha, $ip);
+        $this->requireCaptcha($captcha, $request, $ip);
+        // Counted after the check, so requests without a token cannot lock someone else out.
+        $this->limit("sign-in-account:{$email}", 30, 900);
 
         $result = ValidationResult::create();
         $member = (new MemberAuthenticator())->authenticate(['Email' => $email, 'Password' => $password], $request, $result);
@@ -213,8 +216,8 @@ class AuthController extends ApiController
 
         $ip = $this->clientIp($request);
         $this->limit("forgot:{$ip}", 10, 3600);
+        $this->requireCaptcha($captcha, $request, $ip);
         $this->limit("forgot-email:{$email}", 5, 3600);
-        $this->requireCaptcha($captcha, $ip);
 
         // Always report success so the endpoint cannot be used to find accounts.
         $member = ApiMemberExtension::findByEmail($email);
@@ -243,6 +246,7 @@ class AuthController extends ApiController
             throw ApiException::badRequest('This reset link is invalid or has expired.', 'invalid_token');
         }
         $member = $challenge->Member();
+        $this->limit("reset-account:{$member->ID}", 10, 3600);
         $result = $member->changePassword($password);
         if (!$result->isValid()) {
             throw ApiException::validation($this->resultErrors($result, 'password'));
@@ -346,6 +350,7 @@ class AuthController extends ApiController
         $in->assertValid();
 
         $this->limit('resend:' . $this->clientIp($request), 10, 3600);
+        $this->limit("resend-email:{$email}", 5, 3600);
         $member = ApiMemberExtension::findByEmail($email);
         if ($member && !$member->EmailConfirmedAt) {
             $this->sendConfirmation($member, $redirectUrl);
@@ -523,10 +528,14 @@ class AuthController extends ApiController
         ]);
     }
 
-    private function requireCaptcha(?string $token, string $ip): void
+    /** A web visitor's Turnstile token, or the native app's key. */
+    private function requireCaptcha(?string $token, HTTPRequest $request, string $ip): void
     {
-        if (!Turnstile::verify($token, $ip)) {
-            throw ApiException::badRequest('Captcha verification failed.', 'captcha_failed');
+        if (Turnstile::isNativeApp($request->getHeader('X-App-Key'))) {
+            return;
+        }
+        if (!Turnstile::verify($token, $ip, Turnstile::webAppHostnames())) {
+            throw ApiException::badRequest('The security check did not pass. Please try again.', 'captcha_failed');
         }
     }
 

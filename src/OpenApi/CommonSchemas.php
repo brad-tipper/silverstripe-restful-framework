@@ -50,6 +50,7 @@ final class CommonSchemas
             'subscriptionTier' => Spec::enum(['free', 'pro']),
             'subscriptionStatus' => Spec::enum(['active', 'unsubscribed']),
             'subscriptionEventAt' => $s('date-time', true),
+            'complimentaryPro' => Spec::boolean(),
             'mfaEnabled' => Spec::boolean(),
             'emailConfirmed' => Spec::boolean(),
             'deletionScheduledFor' => $s('date-time', true),

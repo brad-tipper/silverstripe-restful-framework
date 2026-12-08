@@ -78,10 +78,19 @@ Only:
 BradTipper\RestfulFramework\AppConfig:
   app_key: '...'                           # base64 key for encrypting secrets
   smtp_password: '...'                     # your app/_config.php builds MAILER_DSN from it
-  turnstile_secret_key: '...'              # Cloudflare Turnstile, for web sign-up and contact forms
 ```
 
-Other keys: `rate_limit_multiplier`, `e2e_captcha_token` and `e2e_seed_secret` (automated tests only, never in live), `privacy_url`, `turnstile_site_key`, and the RevenueCat keys documented in `silverstripe-revenuecat`.
+Turnstile is configured with environment variables only:
+
+| Variable | Meaning |
+| --- | --- |
+| `TURNSTILE_SECRET_KEY` | The widget's secret. Without it every check fails. Locally use Cloudflare's test secret `1x0000000000000000000000000000000AA`. |
+| `TURNSTILE_HOSTNAMES` | Optional, comma separated: the web app's hostnames. Sign-in, sign-up and password/forgot then refuse tokens solved elsewhere. |
+| `NATIVE_APP_KEY` | Optional: a request whose `X-App-Key` header matches skips the check on those three endpoints. |
+
+Member's `ComplimentaryPro` checkbox (CMS, administrators only) makes `isPro()` true whatever the subscription says. Always gate on `isPro()`.
+
+Other keys: `rate_limit_multiplier` and `e2e_seed_secret` (automated tests only, never in live), `privacy_url`, `turnstile_site_key`, and the RevenueCat keys documented in `silverstripe-revenuecat`.
 
 Sessions, password rules and the account deletion grace period have defaults in `_config/restful-framework.yml` and are overridden the same way:
 
