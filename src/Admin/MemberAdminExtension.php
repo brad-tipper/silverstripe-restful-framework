@@ -10,6 +10,7 @@ use BradTipper\RestfulFramework\Sync\SyncedExtension;
 use ReflectionClass;
 use SilverStripe\Core\ClassInfo;
 use SilverStripe\Core\Extension;
+use SilverStripe\Forms\CheckboxField;
 use SilverStripe\Forms\FieldList;
 use SilverStripe\Forms\GridField\GridField;
 use SilverStripe\Forms\GridField\GridFieldAddNewButton;
@@ -22,6 +23,7 @@ use SilverStripe\Forms\ReadonlyField;
 use SilverStripe\ORM\DataObject;
 use SilverStripe\Model\List\SS_List;
 use SilverStripe\Security\Member;
+use SilverStripe\Security\Permission;
 
 /**
  * Security → Users shows everything about a user in one place: their account state, sessions, password reset and
@@ -38,6 +40,7 @@ class MemberAdminExtension extends Extension
         $fields['UUID'] = 'User ID';
         $fields['SubscriptionTier'] = 'Tier';
         $fields['SubscriptionStatus'] = 'Subscription';
+        $fields['ComplimentaryPro.Nice'] = 'Complimentary Pro';
         $fields['ScheduledForDeletionAt'] = 'Deleting on';
         $fields['Created'] = 'Joined';
         $fields['LastLoginAt'] = 'Last login';
@@ -49,6 +52,7 @@ class MemberAdminExtension extends Extension
         $fields['UUID'] = ['title' => 'User ID', 'filter' => 'PartialMatchFilter'];
         $fields['SubscriptionTier'] = ['title' => 'Tier', 'filter' => 'ExactMatchFilter'];
         $fields['SubscriptionStatus'] = ['title' => 'Subscription', 'filter' => 'ExactMatchFilter'];
+        $fields['ComplimentaryPro'] = ['title' => 'Complimentary Pro', 'filter' => 'ExactMatchFilter'];
         $fields['TotpEnabled'] = ['title' => 'Two-factor on', 'filter' => 'ExactMatchFilter'];
     }
 
@@ -61,6 +65,10 @@ class MemberAdminExtension extends Extension
                 $fields->replaceField($name, $field->performReadonlyTransformation());
             }
         }
+        $complimentary = CheckboxField::create('ComplimentaryPro', 'Complimentary Pro')
+            ->setDescription('Gives this person Pro for free, whatever RevenueCat says. Only administrators can change it.');
+        $fields->removeByName('ComplimentaryPro');
+        $fields->addFieldToTab('Root.Main', Permission::check('ADMIN') ? $complimentary : $complimentary->performReadonlyTransformation());
         if (!$member->isInDB()) {
             return;
         }

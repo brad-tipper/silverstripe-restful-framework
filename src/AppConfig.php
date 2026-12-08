@@ -80,11 +80,6 @@ final class AppConfig
     /** Read by each project's app/_config.php to build its MAILER_DSN; restful-framework itself never uses it. */
     private static string $smtp_password = '';
 
-    private static string $turnstile_secret_key = '';
-
-    /** Automated tests present this in place of a Turnstile token. Never honoured in live; set only in preview/dev fragments. */
-    private static string $e2e_captcha_token = '';
-
     private static string $revenuecat_webhook_secret = '';
 
     private static string $revenuecat_v2_secret_key = '';

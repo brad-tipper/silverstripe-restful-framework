@@ -96,8 +96,8 @@ class SendAnnouncementJob extends AbstractQueuedJob
     {
         $members = Member::get()->exclude('UUID', null)->filter('ScheduledForDeletionAt', null);
         return match ($announcement->Audience) {
-            'pro' => $members->filter('SubscriptionStatus', 'active'),
-            'free' => $members->exclude('SubscriptionStatus', 'active'),
+            'pro' => $members->filterAny(['SubscriptionStatus' => 'active', 'ComplimentaryPro' => true]),
+            'free' => $members->exclude('SubscriptionStatus', 'active')->filter('ComplimentaryPro', false),
             default => $members,
         };
     }
