@@ -14,7 +14,11 @@ final class Turnstile
 {
     private static function setting(string $key): string
     {
-        $value = trim((string) AppConfig::get($key));
+        try {
+            $value = trim((string) AppConfig::get($key));
+        } catch (\BadMethodCallException) {
+            $value = ''; // no config manifest (plain unit tests): use the environment
+        }
         return $value !== '' ? $value : trim((string) Environment::getEnv(strtoupper($key)));
     }
 
