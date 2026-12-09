@@ -2,14 +2,22 @@
 
 namespace BradTipper\RestfulFramework\Support;
 
+use BradTipper\RestfulFramework\AppConfig;
 use SilverStripe\Core\Environment;
 
 /**
  * Cloudflare Turnstile server-side verification, and the key native apps present instead of a token.
- * Everything is read from environment variables, never from config.
+ * Read from AppConfig (`turnstile_secret_key`, `turnstile_hostnames`, `native_app_key`, set in the app's yml),
+ * falling back to the same-named upper-case environment variables (DDEV sets test values that way).
  */
 final class Turnstile
 {
+    private static function setting(string $key): string
+    {
+        $value = trim((string) AppConfig::get($key));
+        return $value !== '' ? $value : trim((string) Environment::getEnv(strtoupper($key)));
+    }
+
     /**
      * False when the secret is not configured, the token is missing or refused, Cloudflare cannot be
      * reached, or (with `$hostnames` given) the widget was solved on some other host.
@@ -18,7 +26,7 @@ final class Turnstile
      */
     public static function verify(?string $token, string $remoteIp, array $hostnames = []): bool
     {
-        $secret = trim((string) Environment::getEnv('TURNSTILE_SECRET_KEY'));
+        $secret = self::setting('turnstile_secret_key');
         if ($secret === '' || !$token) {
             return false;
         }
@@ -46,17 +54,17 @@ final class Turnstile
         return $hostnames === [] || in_array(strtolower((string) ($reply['hostname'] ?? '')), $hostnames, true);
     }
 
-    /** The web app's hostnames from TURNSTILE_HOSTNAMES (comma separated); empty means any. @return string[] */
+    /** The web app's hostnames from `turnstile_hostnames` (comma separated); empty means any. @return string[] */
     public static function webAppHostnames(): array
     {
-        $list = explode(',', strtolower((string) Environment::getEnv('TURNSTILE_HOSTNAMES')));
+        $list = explode(',', strtolower(self::setting('turnstile_hostnames')));
         return array_values(array_filter(array_map('trim', $list), static fn (string $host) => $host !== ''));
     }
 
-    /** True when the X-App-Key header matches NATIVE_APP_KEY. Never true while that variable is unset. */
+    /** True when the X-App-Key header matches `native_app_key`. Never true while that is unset. */
     public static function isNativeApp(?string $appKey): bool
     {
-        $expected = trim((string) Environment::getEnv('NATIVE_APP_KEY'));
+        $expected = self::setting('native_app_key');
         return $expected !== '' && is_string($appKey) && hash_equals($expected, $appKey);
     }
 }

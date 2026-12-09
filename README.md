@@ -80,13 +80,13 @@ BradTipper\RestfulFramework\AppConfig:
   smtp_password: '...'                     # your app/_config.php builds MAILER_DSN from it
 ```
 
-Turnstile is configured with environment variables only:
+Turnstile is configured in `AppConfig` (yml, live values in the `live` fragment). The same-named upper-case environment variable is the fallback, which is how DDEV sets Cloudflare's test values.
 
-| Variable | Meaning |
+| Key | Meaning |
 | --- | --- |
-| `TURNSTILE_SECRET_KEY` | The widget's secret. Without it every check fails. Locally use Cloudflare's test secret `1x0000000000000000000000000000000AA`. |
-| `TURNSTILE_HOSTNAMES` | Optional, comma separated: the web app's hostnames. Sign-in, sign-up and password/forgot then refuse tokens solved elsewhere. |
-| `NATIVE_APP_KEY` | Optional: a request whose `X-App-Key` header matches skips the check on those three endpoints. |
+| `turnstile_secret_key` | The widget's secret. Without it every check fails. Locally use Cloudflare's test secret `1x0000000000000000000000000000000AA`. |
+| `turnstile_hostnames` | Optional, comma separated: the web app's hostnames. Sign-in, sign-up and password/forgot then refuse tokens solved elsewhere. |
+| `native_app_key` | Optional: a request whose `X-App-Key` header matches skips the check on those three endpoints. |
 
 Member's `ComplimentaryPro` checkbox (CMS, administrators only) makes `isPro()` true whatever the subscription says. Always gate on `isPro()`.
 

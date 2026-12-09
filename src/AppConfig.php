@@ -80,6 +80,15 @@ final class AppConfig
     /** Read by each project's app/_config.php to build its MAILER_DSN; restful-framework itself never uses it. */
     private static string $smtp_password = '';
 
+    /** Cloudflare Turnstile secret. Falls back to the TURNSTILE_SECRET_KEY environment variable. */
+    private static string $turnstile_secret_key = '';
+
+    /** The web app's hostnames, comma separated: Turnstile tokens solved elsewhere are refused. Empty skips the check. */
+    private static string $turnstile_hostnames = '';
+
+    /** Native apps send this as X-App-Key instead of a Turnstile token. Empty disables the bypass. */
+    private static string $native_app_key = '';
+
     private static string $revenuecat_webhook_secret = '';
 
     private static string $revenuecat_v2_secret_key = '';
