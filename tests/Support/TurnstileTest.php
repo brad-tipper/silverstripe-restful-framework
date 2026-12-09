@@ -2,6 +2,7 @@
 
 namespace BradTipper\RestfulFramework\Tests\Support;
 
+use BradTipper\RestfulFramework\AppConfig;
 use BradTipper\RestfulFramework\Support\Turnstile;
 use PHPUnit\Framework\TestCase;
 use SilverStripe\Core\Environment;
@@ -12,6 +13,9 @@ final class TurnstileTest extends TestCase
     {
         foreach (['TURNSTILE_SECRET_KEY', 'TURNSTILE_HOSTNAMES', 'NATIVE_APP_KEY'] as $name) {
             Environment::setEnv($name, '');
+        }
+        foreach (['turnstile_secret_key', 'turnstile_hostnames', 'native_app_key'] as $key) {
+            AppConfig::config()->set($key, '');
         }
     }
 
@@ -52,5 +56,15 @@ final class TurnstileTest extends TestCase
         $this->assertTrue(Turnstile::isNativeApp('native-key'));
         $this->assertFalse(Turnstile::isNativeApp('native-kez'));
         $this->assertFalse(Turnstile::isNativeApp(null));
+    }
+
+    public function testYmlConfigWinsOverTheEnvironment(): void
+    {
+        Environment::setEnv('NATIVE_APP_KEY', 'from-env');
+        AppConfig::config()->set('native_app_key', 'from-yml');
+        $this->assertTrue(Turnstile::isNativeApp('from-yml'));
+        $this->assertFalse(Turnstile::isNativeApp('from-env'));
+        AppConfig::config()->set('turnstile_hostnames', 'Use.Example.app');
+        $this->assertSame(['use.example.app'], Turnstile::webAppHostnames());
     }
 }
