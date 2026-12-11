@@ -30,7 +30,7 @@ composer require bradtipper/silverstripe-restful-framework
 - `Jobs/`: `RecurringJob`, `Scheduler` (self-requeueing scheduled jobs) and `SendEmailJob`, on top of symbiote/queuedjobs.
 - `Admin/`: the per-user tabs under Security, Users.
 - `Dashboard/`: user cards for the dashboard (`NewUsersCard`, `ActiveUsersCard`) and `AppUsers`, the query for app users.
-- `Support/`: mailer, email templates, rate limiter, TOTP, Turnstile, secrets.
+- `Support/`: mailer, email templates (`BrandedEmails` puts every outgoing email in the one branded layout, whoever sends it), rate limiter, TOTP, Turnstile, secrets.
 - `OpenApi/CommonSchemas`: the shared schemas for the export.
 
 Opt-in controllers (`Files\UploadsController`, `Files\FilesController`) are routed in the app's own YAML. Only routed controllers appear in the OpenAPI document.
