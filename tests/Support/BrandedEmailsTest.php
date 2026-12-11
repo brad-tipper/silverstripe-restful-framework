@@ -4,6 +4,9 @@ namespace BradTipper\RestfulFramework\Tests\Support;
 
 use BradTipper\RestfulFramework\Support\BrandedEmails;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Mailer\Envelope;
+use Symfony\Component\Mailer\Event\MessageEvent;
+use Symfony\Component\Mime\Email;
 
 final class BrandedEmailsTest extends TestCase
 {
@@ -53,5 +56,16 @@ final class BrandedEmailsTest extends TestCase
     public function testNothingToShowIsLeftAlone(): void
     {
         $this->assertNull(BrandedEmails::compose($this->layout(), 'Subject', '', '  '));
+    }
+
+    public function testAnEmailThatOptsOutKeepsItsOwnDesignAndLosesTheHeader(): void
+    {
+        $email = (new Email())->from('a@example.com')->to('b@example.com')->subject('Invoice')->html('<p>Own design</p>')->text('Own design');
+        $email->getHeaders()->addTextHeader(BrandedEmails::OPT_OUT_HEADER, 'none');
+
+        (new BrandedEmails())->onMessage(new MessageEvent($email, Envelope::create($email), 'smtp'));
+
+        $this->assertSame('<p>Own design</p>', $email->getHtmlBody());
+        $this->assertFalse($email->getHeaders()->has(BrandedEmails::OPT_OUT_HEADER));
     }
 }
