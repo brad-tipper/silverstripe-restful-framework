@@ -12,8 +12,9 @@ use Symbiote\QueuedJobs\Services\QueuedJobService;
 final class Mailer
 {
     /**
-     * Queues a plain transactional email. It is delivered by a queued job straight
-     * away, so a mail server hiccup is retried and never fails the API request.
+     * Queues a transactional email written as plain text. It is delivered by a queued job straight
+     * away, so a mail server hiccup is retried and never fails the API request. The text goes in the
+     * branded layout, with web addresses made clickable. Prefer `notify()` for a heading and a button.
      */
     public static function send(string $to, string $subject, string $text): void
     {
@@ -53,6 +54,8 @@ final class Mailer
         }
         $email = self::message($to, $subject);
         $email->text($text);
+        // Without an HTML part Silverstripe sends an empty one, which mail apps show as a blank email.
+        $email->html(self::brandedBody($subject, $text));
         $email->send();
     }
 
@@ -71,6 +74,16 @@ final class Mailer
             $email->setReplyTo($support);
         }
         $email->send();
+    }
+
+    private static function brandedBody(string $subject, string $text): string
+    {
+        $layout = EmailTemplate::render([
+            'heading' => $subject,
+            'paragraphs' => [BrandedEmails::SLOT],
+            'preheader' => $subject,
+        ])['html'];
+        return BrandedEmails::compose($layout, $subject, '', $text)['html'] ?? '';
     }
 
     /**
