@@ -15,12 +15,16 @@ use Symfony\Component\Mime\Email;
  * from its default template, and mail apps show that part instead of the text.
  *
  * Registered for the mailer in _config/restful-framework.yml. An email that already carries the layout's
- * footer line is left alone.
+ * footer line is left alone. So is one that opts out with `$email->getHeaders()->addTextHeader(
+ * BrandedEmails::OPT_OUT_HEADER, 'none')`, for mail sent in someone else's name (an app's own customers).
  */
 class BrandedEmails implements EventSubscriberInterface
 {
     /** A line only EmailTemplate's footer has. */
     public const MARKER = 'You are receiving this because of activity on your';
+
+    /** Set this header on an email that must keep its own design. It is removed before sending. */
+    public const OPT_OUT_HEADER = 'X-Email-Layout';
 
     /** Stands in for the body while the layout is rendered. */
     public const SLOT = '__EMAIL_BODY__';
@@ -34,6 +38,10 @@ class BrandedEmails implements EventSubscriberInterface
     {
         $email = $event->getMessage();
         if (!$email instanceof Email) {
+            return;
+        }
+        if ($email->getHeaders()->has(self::OPT_OUT_HEADER)) {
+            $email->getHeaders()->remove(self::OPT_OUT_HEADER);
             return;
         }
         $subject = (string) $email->getSubject();
