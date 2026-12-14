@@ -7,6 +7,7 @@ use BradTipper\RestfulFramework\Api\ApiController;
 use BradTipper\RestfulFramework\Api\ApiException;
 use BradTipper\RestfulFramework\Api\Input;
 use BradTipper\RestfulFramework\Auth\ApiMemberExtension;
+use BradTipper\RestfulFramework\Installs\AppInstall;
 use BradTipper\RestfulFramework\Notify\AppNotification;
 use BradTipper\RestfulFramework\Support\Notifications;
 use BradTipper\OpenApiExport\Spec;
@@ -47,6 +48,18 @@ class AccountController extends ApiController
         $data['notifications'] = array_map(
             static fn (AppNotification $row) => $row->toApi(),
             AppNotification::get()->filter('OwnerID', $member->ID)->sort('ID', 'ASC')->toArray(),
+        );
+        $data['devices'] = array_map(
+            static fn (AppInstall $row) => [
+                'deviceId' => $row->DeviceID,
+                'platform' => $row->Platform,
+                'osVersion' => $row->OSVersion,
+                'appVersion' => $row->AppVersion,
+                'buildNumber' => $row->BuildNumber,
+                'firstSeenAt' => ApiMemberExtension::iso($row->Created),
+                'lastSeenAt' => ApiMemberExtension::iso($row->LastSeenAt),
+            ],
+            AppInstall::get()->filter('OwnerID', $member->ID)->sort('ID', 'ASC')->toArray(),
         );
         $member->extend('updateAccountExport', $data);
         return $data;

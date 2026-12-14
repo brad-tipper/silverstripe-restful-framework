@@ -2,6 +2,7 @@
 
 namespace BradTipper\RestfulFramework\Auth;
 
+use BradTipper\RestfulFramework\Installs\AppInstall;
 use BradTipper\RestfulFramework\Model\DevicePushToken;
 use BradTipper\RestfulFramework\Notify\AppNotification;
 use BradTipper\RestfulFramework\Support\Secrets;
@@ -105,6 +106,7 @@ class ApiMemberExtension extends Extension
         AuthChallenge::get()->filter('MemberID', $id)->removeAll();
         DevicePushToken::get()->filter('OwnerID', $id)->removeAll();
         AppNotification::get()->filter('OwnerID', $id)->removeAll();
+        AppInstall::get()->filter('OwnerID', $id)->removeAll();
 
         // Cascade to everything the user owns (the old ON DELETE CASCADE).
         foreach (ClassInfo::subclassesFor(DataObject::class, false) as $class) {

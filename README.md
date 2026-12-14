@@ -23,6 +23,7 @@ composer require bradtipper/silverstripe-restful-framework
 - `Api/`: `ApiController` (JSON in and out, problem+json errors, method and path routing), `Input` validation, CORS middleware, health.
 - `Auth/`: opaque access and rotating refresh tokens, sign up and in, password reset, magic link, email confirmation, TOTP two-factor, profile.
 - `Account/`: data export, 30-day account deletion, device push tokens.
+- `Installs/`: the app version on each device (`PUT /api/v1/app-installs`, sent by the client's `./installs`), a Devices tab under Security, Users and the `AppVersionsCard` dashboard card. To show the card, list it under the dashboard's cards: `appVersions: { class: BradTipper\RestfulFramework\Installs\AppVersionsCard, sort: 30 }`.
 - `Sync/`: `SyncedExtension` (UUID ids, soft delete, immutable owner) and `SyncController` (delta fetch, idempotent PUT) for offline-first entities.
 - `Files/`: `FileStore` (private storage under the owner's UUID, signed URLs), `UploadsController`, `FilesController`. Subclass the uploads controller to control who may upload what.
 - `Plan/`: `PlanLimits` base class: per-tier limits from YAML plus an owned-row counter. Each app subclasses it.
