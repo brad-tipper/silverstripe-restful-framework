@@ -4,6 +4,7 @@ namespace BradTipper\RestfulFramework\Admin;
 
 use BradTipper\RestfulFramework\Auth\ApiToken;
 use BradTipper\RestfulFramework\Auth\AuthChallenge;
+use BradTipper\RestfulFramework\Installs\AppInstall;
 use BradTipper\RestfulFramework\Model\DevicePushToken;
 use BradTipper\RestfulFramework\Notify\AppNotification;
 use BradTipper\RestfulFramework\Sync\SyncedExtension;
@@ -81,6 +82,17 @@ class MemberAdminExtension extends Extension
             'Sessions',
             ApiToken::get()->filter('MemberID', $member->ID)->sort('Created', 'DESC'),
             $this->viewerWithDelete()
+        ));
+
+        $fields->addFieldToTab('Root.Devices', LiteralField::create(
+            'DevicesHelp',
+            '<p class="message notice">The app version on each phone or tablet this user was the last to sign in on.</p>'
+        ));
+        $fields->addFieldToTab('Root.Devices', $this->grid(
+            'AppInstalls',
+            AppInstall::get()->filter('OwnerID', $member->ID),
+            $this->viewerWithDelete(),
+            'Devices'
         ));
 
         $fields->addFieldToTab('Root.Links', LiteralField::create(
