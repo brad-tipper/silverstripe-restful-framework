@@ -1,3 +1,5 @@
+> **Beta:** this repo is considered beta and should not be used in production.
+
 # silverstripe-restful-framework
 
 Silverstripe 6 headless RESTful API foundations for apps: JSON controllers, token auth with two-factor, offline-first sync, files, queued jobs and transactional mail. One project per app requires this module and adds its own models and controllers.
